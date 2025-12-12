@@ -19,6 +19,21 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  createPaymentIntent: (body: {
+    amount: number;
+    companyId: string;
+    currency?: string;
+    type?: string;
+    year?: number;
+    month?: number;
+    description?: string;
+    receiptEmail?: string;
+  }) =>
+    jsonFetch<{ clientSecret: string; paymentIntentId: string }>("/payment/intent", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   listCompanies: () => jsonFetch<{ companyId: string }[]>("/pricing/company-pricing?all=true"),
 
   getCompanyPricing: (companyId: string) =>
