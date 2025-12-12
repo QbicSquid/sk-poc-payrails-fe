@@ -104,6 +104,14 @@ export default function PayPage() {
   }, []);
 
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      const origin = window.location.origin;
+      setSuccessUrl(`${origin}/success`);
+      setCancelUrl(`${origin}/pay`);
+    }
+  }, []);
+
+  useEffect(() => {
     const fetchDue = async () => {
       if (!companyId) return;
       setLoadingDue(true);
@@ -277,6 +285,11 @@ export default function PayPage() {
                 {message}
               </Text>
             )}
+            {loadingDue && (
+              <Text color="whiteAlpha.700" fontSize="sm">
+                Fetching monthly due...
+              </Text>
+            )}
 
             {clientSecret && elementsOptions && (
               <Elements stripe={stripePromise} options={elementsOptions}>
@@ -316,6 +329,15 @@ function PaymentForm({
     if (error) {
       onMessage(error.message || "Payment failed");
     } else if (paymentIntent) {
+      if (paymentIntent.status === "succeeded") {
+        const url = new URL(successUrl);
+        if (paymentIntent.id) {
+          url.searchParams.set("payment_intent", paymentIntent.id);
+        }
+        url.searchParams.set("redirect_status", paymentIntent.status);
+        window.location.href = url.toString();
+        return;
+      }
       onMessage(`Payment ${paymentIntent.status}`);
     } else {
       onMessage("Payment submitted");
