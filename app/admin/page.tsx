@@ -3,10 +3,13 @@
 import {
   Box,
   Button,
+  Card,
+  CardBody,
+  CardHeader,
   Divider,
-  Flex,
   Grid,
   Heading,
+  HStack,
   Input,
   Select,
   Stack,
@@ -206,6 +209,15 @@ export default function AdminPage() {
     []
   );
 
+  const simulationTypeOptions = useMemo(
+    () => [
+      { value: "DEFAULT", label: "Default" },
+      { value: "VOICE", label: "Voice" },
+      { value: "EMAIL", label: "Email" },
+    ],
+    []
+  );
+
   const loadCompanies = async () => {
     setLoading(true);
     try {
@@ -260,6 +272,8 @@ export default function AdminPage() {
             type="number"
             value={costPerAttempt}
             onChange={(e) => setCostPerAttempt(Number(e.target.value))}
+            color="white"
+            _placeholder={{ color: "whiteAlpha.700" }}
           />
         </Td>
         <Td>
@@ -278,9 +292,19 @@ export default function AdminPage() {
   };
 
   return (
-    <Box p={10}>
+    <Box p={10} color="white">
       <Stack spacing={6}>
-        <Heading size="lg">Admin Dashboard</Heading>
+        <Stack spacing={2}>
+          <Text fontSize="sm" color="white" letterSpacing="0.08em">
+            ADMIN
+          </Text>
+          <Heading size="lg" color="white">
+            Dashboard
+          </Heading>
+          <Text color="white">
+            Manage pricing, payments, and simulations for your companies.
+          </Text>
+        </Stack>
 
         <Tabs variant="enclosed">
           <TabList>
@@ -291,143 +315,209 @@ export default function AdminPage() {
           <TabPanels>
             <TabPanel>
               <Stack spacing={4}>
-                <Flex gap={4} align="flex-end" wrap="wrap">
-                  <Box minW="240px">
-                    <Text fontWeight="semibold">Company</Text>
-                    <Select
-                      placeholder="Select company"
-                      value={companyIdPricing}
-                      onChange={(e) => {
-                        setCompanyIdPricing(e.target.value);
-                        if (e.target.value) void loadPricing(e.target.value);
-                      }}
-                    >
-                      {companies.map((c) => (
-                        <option key={c.companyId} value={c.companyId}>
-                          {c.companyId}
-                        </option>
-                      ))}
-                    </Select>
-                  </Box>
-                  <Button
-                    onClick={() => loadPricing(companyIdPricing)}
-                    colorScheme="blue"
-                    isLoading={loading}
-                  >
-                    Load Pricing
-                  </Button>
-                </Flex>
-
-                <Divider />
-
-                <Heading size="md">Company Pricing</Heading>
-                {pricing ? (
-                  <Grid
-                    templateColumns={{
-                      base: "1fr",
-                      md: "repeat(2, minmax(0, 1fr))",
-                    }}
-                    gap={4}
-                  >
-                    <Box>
-                      <Text fontWeight="semibold">Platform Fee</Text>
-                      <Input
-                        type="number"
-                        value={pricing.platformFee}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            platformFee: Number(e.target.value) || 0,
-                          })
-                        }
-                      />
-                    </Box>
-                    <Box>
-                      <Text fontWeight="semibold">Monthly Fee</Text>
-                      <Input
-                        type="number"
-                        value={pricing.monthlyFee}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            monthlyFee: Number(e.target.value) || 0,
-                          })
-                        }
-                      />
-                    </Box>
-                    <Box>
-                      <Text fontWeight="semibold">Per Simulation Fee</Text>
-                      <Input
-                        type="number"
-                        value={pricing.perSimulationCost}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            perSimulationCost: Number(e.target.value) || 0,
-                          })
-                        }
-                      />
-                    </Box>
-                    <Box>
-                      <Text fontWeight="semibold">Counting Mode</Text>
-                      <Select
-                        value={pricing.countingMode}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            countingMode: e.target.value as CountingMode,
-                          })
-                        }
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Stack spacing={1}>
+                      <Text fontSize="sm" color="white" letterSpacing="0.08em">
+                        COMPANY
+                      </Text>
+                      <Heading size="md" color="white">
+                        Select Company
+                      </Heading>
+                    </Stack>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <HStack spacing={4} align="flex-end" flexWrap="wrap">
+                      <Box minW="260px">
+                        <Text fontWeight="semibold" color="white">
+                          Company
+                        </Text>
+                        <Select
+                          placeholder="Select company"
+                          value={companyIdPricing}
+                          onChange={(e) => {
+                            setCompanyIdPricing(e.target.value);
+                            if (e.target.value) void loadPricing(e.target.value);
+                          }}
+                          bg="rgba(255,255,255,0.04)"
+                          borderColor="rgba(255,255,255,0.08)"
+                          color="white"
+                          _placeholder={{ color: "whiteAlpha.700" }}
+                        >
+                          {companies.map((c) => (
+                            <option key={c.companyId} value={c.companyId}>
+                              {c.companyId}
+                            </option>
+                          ))}
+                        </Select>
+                      </Box>
+                      <Button
+                        onClick={() => loadPricing(companyIdPricing)}
+                        colorScheme="blue"
+                        isLoading={loading}
+                        color="white"
                       >
-                        {countingOptions.map((o) => (
-                          <option key={o.value} value={o.value}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </Select>
-                    </Box>
-                    <Box>
-                      <Text fontWeight="semibold">Qualified Threshold</Text>
-                      <Input
-                        type="number"
-                        value={pricing.qualifiedThreshold ?? 0}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            qualifiedThreshold: Number(e.target.value) || 0,
-                          })
-                        }
-                        isDisabled={pricing.countingMode !== "QUALIFIED"}
-                      />
-                    </Box>
-                    <Box>
-                      <Text fontWeight="semibold">Simulation Type</Text>
-                      <Select
-                        placeholder="Any"
-                        value={pricing.simulationType ?? ""}
-                        onChange={(e) =>
-                          setPricing({
-                            ...pricing,
-                            simulationType: e.target.value || null,
-                          })
-                        }
-                      >
-                        <option value="DEFAULT">DEFAULT</option>
-                        <option value="VOICE">VOICE</option>
-                        <option value="EMAIL">EMAIL</option>
-                      </Select>
-                    </Box>
-                  </Grid>
-                ) : (
-                  <Text>No pricing loaded.</Text>
-                )}
+                        Load Pricing
+                      </Button>
+                    </HStack>
+                  </CardBody>
+                </Card>
 
-                <Flex gap={4} mt={2}>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Heading size="md" color="white">
+                      Company Pricing
+                    </Heading>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    {pricing ? (
+                      <Grid
+                        templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))" }}
+                        gap={4}
+                      >
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Platform Fee
+                          </Text>
+                          <Input
+                            type="number"
+                            value={pricing.platformFee}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                platformFee: Number(e.target.value) || 0,
+                              })
+                            }
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          />
+                        </Box>
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Monthly Fee
+                          </Text>
+                          <Input
+                            type="number"
+                            value={pricing.monthlyFee}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                monthlyFee: Number(e.target.value) || 0,
+                              })
+                            }
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          />
+                        </Box>
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Per Simulation Fee
+                          </Text>
+                          <Input
+                            type="number"
+                            value={pricing.perSimulationCost}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                perSimulationCost: Number(e.target.value) || 0,
+                              })
+                            }
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          />
+                        </Box>
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Counting Mode
+                          </Text>
+                          <Select
+                            value={pricing.countingMode}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                countingMode: e.target.value as CountingMode,
+                              })
+                            }
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          >
+                            {countingOptions.map((o) => (
+                              <option key={o.value} value={o.value}>
+                                {o.label}
+                              </option>
+                            ))}
+                          </Select>
+                        </Box>
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Qualified Threshold
+                          </Text>
+                          <Input
+                            type="number"
+                            value={pricing.qualifiedThreshold ?? 0}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                qualifiedThreshold: Number(e.target.value) || 0,
+                              })
+                            }
+                            isDisabled={pricing.countingMode !== "QUALIFIED"}
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          />
+                        </Box>
+                        <Box>
+                          <Text fontWeight="semibold" color="white">
+                            Simulation Type
+                          </Text>
+                          <Select
+                            placeholder="Any"
+                            value={pricing.simulationType ?? ""}
+                            onChange={(e) =>
+                              setPricing({
+                                ...pricing,
+                                simulationType: e.target.value || null,
+                              })
+                            }
+                            bg="rgba(255,255,255,0.04)"
+                            borderColor="rgba(255,255,255,0.08)"
+                            color="white"
+                            _placeholder={{ color: "whiteAlpha.700" }}
+                          >
+                            {simulationTypeOptions.map((o) => (
+                              <option key={o.value} value={o.value}>
+                                {o.label}
+                              </option>
+                            ))}
+                            <option value="">Any</option>
+                          </Select>
+                        </Box>
+                      </Grid>
+                    ) : (
+                      <Text color="white">No pricing loaded.</Text>
+                    )}
+                  </CardBody>
+                </Card>
+
+                <HStack spacing={4} mt={2} flexWrap="wrap">
                   <Button
                     colorScheme="green"
                     onClick={handleSave}
                     isLoading={loading}
                     isDisabled={!pricing}
+                    color="white"
                   >
                     Save Pricing
                   </Button>
@@ -436,135 +526,222 @@ export default function AdminPage() {
                     onClick={handleMonthlyDue}
                     isLoading={loading}
                     isDisabled={!pricing}
+                    color="white"
+                    borderColor="white"
                   >
                     Compute Monthly Due
                   </Button>
-                </Flex>
+                </HStack>
               </Stack>
             </TabPanel>
 
             <TabPanel>
               <Stack spacing={4}>
-                <Flex gap={4} align="flex-end" wrap="wrap">
-                  <Box minW="240px">
-                    <Text fontWeight="semibold">Company</Text>
-                    <Select
-                      placeholder="Select company"
-                      value={companyIdPayments}
-                      onChange={(e) => {
-                        setCompanyIdPayments(e.target.value);
-                        if (e.target.value) void loadPayments(e.target.value);
-                      }}
-                    >
-                      {companies.map((c) => (
-                        <option key={c.companyId} value={c.companyId}>
-                          {c.companyId}
-                        </option>
-                      ))}
-                    </Select>
-                  </Box>
-                  <Button
-                    onClick={() => loadPayments(companyIdPayments)}
-                    colorScheme="blue"
-                    isLoading={loading}
-                  >
-                    Load Payments
-                  </Button>
-                </Flex>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Stack spacing={1}>
+                      <Text fontSize="sm" color="white" letterSpacing="0.08em">
+                        COMPANY
+                      </Text>
+                      <Heading size="md" color="white">
+                        Select Company
+                      </Heading>
+                    </Stack>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <HStack spacing={4} align="flex-end" flexWrap="wrap">
+                      <Box minW="260px">
+                        <Text fontWeight="semibold" color="white">
+                          Company
+                        </Text>
+                        <Select
+                          placeholder="Select company"
+                          value={companyIdPayments}
+                          onChange={(e) => {
+                            setCompanyIdPayments(e.target.value);
+                            if (e.target.value) void loadPayments(e.target.value);
+                          }}
+                          bg="rgba(255,255,255,0.04)"
+                          borderColor="rgba(255,255,255,0.08)"
+                          color="white"
+                          _placeholder={{ color: "whiteAlpha.700" }}
+                        >
+                          {companies.map((c) => (
+                            <option key={c.companyId} value={c.companyId}>
+                              {c.companyId}
+                            </option>
+                          ))}
+                        </Select>
+                      </Box>
+                      <Button
+                        onClick={() => loadPayments(companyIdPayments)}
+                        colorScheme="blue"
+                        isLoading={loading}
+                        color="white"
+                      >
+                        Load Payments
+                      </Button>
+                    </HStack>
+                  </CardBody>
+                </Card>
 
-                <Flex gap={4} wrap="wrap" align="center">
-                  <Box>
-                    <Text fontWeight="semibold">Year</Text>
-                    <Input
-                      type="number"
-                      value={year}
-                      onChange={(e) => setYear(Number(e.target.value))}
-                    />
-                  </Box>
-                  <Box>
-                    <Text fontWeight="semibold">Month</Text>
-                    <Input
-                      type="number"
-                      value={month}
-                      onChange={(e) => setMonth(Number(e.target.value))}
-                    />
-                  </Box>
-                </Flex>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Heading size="sm" color="white">
+                      Filters
+                    </Heading>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <HStack spacing={4} wrap="wrap" align="center">
+                      <Box>
+                        <Text fontWeight="semibold" color="white">
+                          Year
+                        </Text>
+                        <Input
+                          type="number"
+                          value={year}
+                          onChange={(e) => setYear(Number(e.target.value))}
+                          bg="rgba(255,255,255,0.04)"
+                          borderColor="rgba(255,255,255,0.08)"
+                          color="white"
+                          _placeholder={{ color: "whiteAlpha.700" }}
+                        />
+                      </Box>
+                      <Box>
+                        <Text fontWeight="semibold" color="white">
+                          Month
+                        </Text>
+                        <Input
+                          type="number"
+                          value={month}
+                          onChange={(e) => setMonth(Number(e.target.value))}
+                          bg="rgba(255,255,255,0.04)"
+                          borderColor="rgba(255,255,255,0.08)"
+                          color="white"
+                          _placeholder={{ color: "whiteAlpha.700" }}
+                        />
+                      </Box>
+                    </HStack>
+                  </CardBody>
+                </Card>
 
-                <Table size="sm" variant="simple">
-                  <Thead>
-                    <Tr>
-                      <Th>Type</Th>
-                      <Th>Year</Th>
-                      <Th>Month</Th>
-                      <Th>Amount</Th>
-                      <Th>Paid At</Th>
-                    </Tr>
-                  </Thead>
-                  <Tbody>
-                    {payments.map((p) => (
-                      <Tr key={p.id}>
-                        <Td>{p.type}</Td>
-                        <Td>{p.year ?? "-"}</Td>
-                        <Td>{p.month ?? "-"}</Td>
-                        <Td>{p.amount}</Td>
-                        <Td>{new Date(p.paidAt).toLocaleString()}</Td>
-                      </Tr>
-                    ))}
-                  </Tbody>
-                </Table>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Heading size="md" color="white">
+                      Payments
+                    </Heading>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <Table size="sm" variant="simple" color="white">
+                      <Thead>
+                        <Tr>
+                          <Th color="white">Type</Th>
+                          <Th color="white">Year</Th>
+                          <Th color="white">Month</Th>
+                          <Th color="white">Amount</Th>
+                          <Th color="white">Paid At</Th>
+                        </Tr>
+                      </Thead>
+                      <Tbody>
+                        {payments.map((p) => (
+                          <Tr key={p.id}>
+                            <Td color="white">{p.type}</Td>
+                            <Td color="white">{p.year ?? "-"}</Td>
+                            <Td color="white">{p.month ?? "-"}</Td>
+                            <Td color="white">{p.amount}</Td>
+                            <Td color="white">{new Date(p.paidAt).toLocaleString()}</Td>
+                          </Tr>
+                        ))}
+                      </Tbody>
+                    </Table>
+                  </CardBody>
+                </Card>
               </Stack>
             </TabPanel>
 
             <TabPanel>
               <Stack spacing={4}>
-                <Flex gap={4} align="flex-end" wrap="wrap">
-                  <Box minW="240px">
-                    <Text fontWeight="semibold">Company</Text>
-                    <Select
-                      placeholder="Select company"
-                      value={companyIdSims}
-                      onChange={(e) => setCompanyIdSims(e.target.value)}
-                    >
-                      {companies.map((c) => (
-                        <option key={c.companyId} value={c.companyId}>
-                          {c.companyId}
-                        </option>
-                      ))}
-                    </Select>
-                  </Box>
-                  <Button
-                    onClick={loadSimulations}
-                    colorScheme="blue"
-                    isLoading={loadingSims}
-                  >
-                    Load Simulations
-                  </Button>
-                </Flex>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Stack spacing={1}>
+                      <Text fontSize="sm" color="white" letterSpacing="0.08em">
+                        COMPANY
+                      </Text>
+                      <Heading size="md" color="white">
+                        Select Company
+                      </Heading>
+                    </Stack>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <HStack spacing={4} align="flex-end" flexWrap="wrap">
+                      <Box minW="260px">
+                        <Text fontWeight="semibold" color="white">
+                          Company
+                        </Text>
+                        <Select
+                          placeholder="Select company"
+                          value={companyIdSims}
+                          onChange={(e) => setCompanyIdSims(e.target.value)}
+                          bg="rgba(255,255,255,0.04)"
+                          borderColor="rgba(255,255,255,0.08)"
+                          color="white"
+                          _placeholder={{ color: "whiteAlpha.700" }}
+                        >
+                          {companies.map((c) => (
+                            <option key={c.companyId} value={c.companyId}>
+                              {c.companyId}
+                            </option>
+                          ))}
+                        </Select>
+                      </Box>
+                      <Button
+                        onClick={loadSimulations}
+                        colorScheme="blue"
+                        isLoading={loadingSims}
+                        color="white"
+                      >
+                        Load Simulations
+                      </Button>
+                    </HStack>
+                  </CardBody>
+                </Card>
 
-                <Table size="sm" variant="simple">
-                  <Thead>
-                    <Tr>
-                      <Th>ID</Th>
-                      <Th>Name</Th>
-                      <Th>Type</Th>
-                      <Th>Company</Th>
-                      <Th>Role</Th>
-                      <Th>Cost/Attempt</Th>
-                      <Th>Action</Th>
-                    </Tr>
-                  </Thead>
-                  <Tbody>
-                    {simulations
-                      .filter(
-                        (s) =>
-                          !companyIdSims || s.role.companyId === companyIdSims
-                      )
-                      .map((s) => (
-                        <SimulationRowComponent key={s.id} simulation={s} />
-                      ))}
-                  </Tbody>
-                </Table>
+                <Card bg="rgba(255,255,255,0.02)" border="1px solid rgba(255,255,255,0.06)">
+                  <CardHeader>
+                    <Heading size="md" color="white">
+                      Simulations
+                    </Heading>
+                  </CardHeader>
+                  <Divider borderColor="rgba(255,255,255,0.08)" />
+                  <CardBody>
+                    <Table size="sm" variant="simple" color="white">
+                      <Thead>
+                        <Tr>
+                          <Th color="white">ID</Th>
+                          <Th color="white">Name</Th>
+                          <Th color="white">Type</Th>
+                          <Th color="white">Company</Th>
+                          <Th color="white">Role</Th>
+                          <Th color="white">Cost/Attempt</Th>
+                          <Th color="white">Action</Th>
+                        </Tr>
+                      </Thead>
+                      <Tbody>
+                        {simulations
+                          .filter(
+                            (s) => !companyIdSims || s.role.companyId === companyIdSims
+                          )
+                          .map((s) => (
+                            <SimulationRowComponent key={s.id} simulation={s} />
+                          ))}
+                      </Tbody>
+                    </Table>
+                  </CardBody>
+                </Card>
               </Stack>
             </TabPanel>
           </TabPanels>
