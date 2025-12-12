@@ -293,7 +293,14 @@ export default function PayPage() {
 
             {clientSecret && elementsOptions && (
               <Elements stripe={stripePromise} options={elementsOptions}>
-                <PaymentForm successUrl={successUrl} onMessage={setMessage} />
+                <PaymentForm
+                  successUrl={successUrl}
+                  onMessage={setMessage}
+                  companyId={companyId}
+                  year={year}
+                  month={month}
+                  amount={amount}
+                />
               </Elements>
             )}
           </Stack>
@@ -306,9 +313,17 @@ export default function PayPage() {
 function PaymentForm({
   successUrl,
   onMessage,
+  companyId,
+  year,
+  month,
+  amount,
 }: {
   successUrl: string;
   onMessage: (msg: string) => void;
+  companyId: string;
+  year: number;
+  month: number;
+  amount: number;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -318,10 +333,13 @@ function PaymentForm({
     event.preventDefault();
     if (!stripe || !elements) return;
     setSubmitting(true);
+    const returnUrl = `${successUrl}?companyId=${encodeURIComponent(
+      companyId
+    )}&year=${year}&month=${month}&amount=${amount}`;
     const { error, paymentIntent } = await stripe.confirmPayment({
       elements,
       confirmParams: {
-        return_url: successUrl,
+        return_url: returnUrl,
       },
       redirect: "if_required",
     });
@@ -335,6 +353,9 @@ function PaymentForm({
           url.searchParams.set("payment_intent", paymentIntent.id);
         }
         url.searchParams.set("redirect_status", paymentIntent.status);
+        url.searchParams.set("year", year.toString());
+        url.searchParams.set("month", month.toString());
+        url.searchParams.set("amount", amount.toString());
         window.location.href = url.toString();
         return;
       }

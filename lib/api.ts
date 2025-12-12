@@ -34,6 +34,20 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  recordPayment: (body: {
+    companyId: string;
+    amount: number;
+    year: number;
+    month: number;
+    paymentIntentId?: string;
+    type?: string;
+    description?: string;
+  }) =>
+    jsonFetch<Record<string, unknown>>("/payment/record", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
   listCompanies: () => jsonFetch<{ companyId: string }[]>("/pricing/company-pricing?all=true"),
 
   getCompanyPricing: (companyId: string) =>
