@@ -340,10 +340,11 @@ export default function AdminPage() {
                             setCompanyIdPricing(e.target.value);
                             if (e.target.value) void loadPricing(e.target.value);
                           }}
-                          bg="rgba(255,255,255,0.04)"
-                          borderColor="rgba(255,255,255,0.08)"
+                          bg="black"
+                          borderColor="rgba(255,255,255,0.2)"
                           color="white"
                           _placeholder={{ color: "whiteAlpha.700" }}
+                          sx={{ option: { backgroundColor: "black", color: "white" } }}
                         >
                           {companies.map((c) => (
                             <option key={c.companyId} value={c.companyId}>
@@ -446,10 +447,11 @@ export default function AdminPage() {
                                 countingMode: e.target.value as CountingMode,
                               })
                             }
-                            bg="rgba(255,255,255,0.04)"
-                            borderColor="rgba(255,255,255,0.08)"
+                            bg="black"
+                            borderColor="rgba(255,255,255,0.2)"
                             color="white"
                             _placeholder={{ color: "whiteAlpha.700" }}
+                            sx={{ option: { backgroundColor: "black", color: "white" } }}
                           >
                             {countingOptions.map((o) => (
                               <option key={o.value} value={o.value}>
@@ -491,10 +493,11 @@ export default function AdminPage() {
                                 simulationType: e.target.value || null,
                               })
                             }
-                            bg="rgba(255,255,255,0.04)"
-                            borderColor="rgba(255,255,255,0.08)"
+                            bg="black"
+                            borderColor="rgba(255,255,255,0.2)"
                             color="white"
                             _placeholder={{ color: "whiteAlpha.700" }}
+                            sx={{ option: { backgroundColor: "black", color: "white" } }}
                           >
                             {simulationTypeOptions.map((o) => (
                               <option key={o.value} value={o.value}>
@@ -562,10 +565,11 @@ export default function AdminPage() {
                             setCompanyIdPayments(e.target.value);
                             if (e.target.value) void loadPayments(e.target.value);
                           }}
-                          bg="rgba(255,255,255,0.04)"
-                          borderColor="rgba(255,255,255,0.08)"
+                          bg="black"
+                          borderColor="rgba(255,255,255,0.2)"
                           color="white"
                           _placeholder={{ color: "whiteAlpha.700" }}
+                          sx={{ option: { backgroundColor: "black", color: "white" } }}
                         >
                           {companies.map((c) => (
                             <option key={c.companyId} value={c.companyId}>
@@ -686,10 +690,11 @@ export default function AdminPage() {
                           placeholder="Select company"
                           value={companyIdSims}
                           onChange={(e) => setCompanyIdSims(e.target.value)}
-                          bg="rgba(255,255,255,0.04)"
-                          borderColor="rgba(255,255,255,0.08)"
+                          bg="black"
+                          borderColor="rgba(255,255,255,0.2)"
                           color="white"
                           _placeholder={{ color: "whiteAlpha.700" }}
+                          sx={{ option: { backgroundColor: "black", color: "white" } }}
                         >
                           {companies.map((c) => (
                             <option key={c.companyId} value={c.companyId}>

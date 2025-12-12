@@ -12,11 +12,12 @@ import {
   Heading,
   HStack,
   Input,
+  Select,
   Stack,
   Text,
   useToast,
 } from "@chakra-ui/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { api } from "../../lib/api";
 import { loadStripe } from "@stripe/stripe-js";
@@ -24,14 +25,18 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 
 export default function PayPage() {
   const toast = useToast();
-  const [companyId, setCompanyId] = useState("c-demo");
-  const [amount, setAmount] = useState(25);
+  const [companies, setCompanies] = useState<{ companyId: string }[]>([]);
+  const [companyId, setCompanyId] = useState("");
+  const [amount, setAmount] = useState(0);
+  const [year] = useState<number>(new Date().getUTCFullYear());
+  const [month] = useState<number>(new Date().getUTCMonth() + 1);
   const [successUrl, setSuccessUrl] = useState("http://localhost:3001/success");
   const [cancelUrl, setCancelUrl] = useState("http://localhost:3001/cancel");
   const [description, setDescription] = useState("One-time operational payment");
   const [receiptEmail, setReceiptEmail] = useState("");
   const [clientSecret, setClientSecret] = useState("");
   const [loading, setLoading] = useState(false);
+  const [loadingDue, setLoadingDue] = useState(false);
   const [message, setMessage] = useState("");
 
   const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
@@ -51,6 +56,9 @@ export default function PayPage() {
   const handleCreateIntent = async () => {
     setLoading(true);
     try {
+      if (!amount || amount <= 0) {
+        throw new Error("Monthly due not available yet");
+      }
       const res = await api.createPaymentIntent({
         companyId,
         amount,
@@ -71,6 +79,59 @@ export default function PayPage() {
       setLoading(false);
     }
   };
+
+  const loadCompanies = async () => {
+    try {
+      const list = await api.listCompanies();
+      setCompanies(list);
+      if (!companyId && list.length > 0) {
+        setCompanyId(list[0].companyId);
+      }
+    } catch (err) {
+      toast({
+        title: "Load companies failed",
+        description: (err as Error).message,
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    }
+  };
+
+  useEffect(() => {
+    void loadCompanies();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const fetchDue = async () => {
+      if (!companyId) return;
+      setLoadingDue(true);
+      try {
+        const due = (await api.monthlyDue({ companyId, year, month })) as {
+          total?: number;
+          platformFeeDue?: number;
+          monthlyFeeDue?: number;
+          consumptionFee?: number;
+        };
+        const total = Number(due.total ?? 0);
+        setAmount(total);
+        setDescription(`Monthly due for ${companyId} (${year}-${month})`);
+        setMessage(`Monthly due total: ${total}`);
+      } catch (err) {
+        toast({
+          title: "Fetch monthly due failed",
+          description: (err as Error).message,
+          status: "error",
+          duration: 4000,
+          isClosable: true,
+        });
+      } finally {
+        setLoadingDue(false);
+      }
+    };
+    void fetchDue();
+  }, [companyId, year, month, toast]);
 
   return (
     <Box p={10} color="white">
@@ -93,25 +154,60 @@ export default function PayPage() {
           <Stack spacing={6} maxW="xl">
             <HStack spacing={4} flexWrap="wrap">
               <FormControl>
-                <FormLabel color="white">Company ID</FormLabel>
-                <Input
-                  bg="rgba(255,255,255,0.04)"
-                  borderColor="rgba(255,255,255,0.08)"
+                <FormLabel color="white">Company</FormLabel>
+                <Select
+                  placeholder="Select company"
+                  bg="black"
+                  borderColor="rgba(255,255,255,0.2)"
                   value={companyId}
                   onChange={(e) => setCompanyId(e.target.value)}
+                  _hover={{ borderColor: "blue.400" }}
+                  color="white"
+                  sx={{ option: { backgroundColor: "black", color: "white" } }}
+                >
+                  {companies.map((c) => (
+                    <option key={c.companyId} value={c.companyId}>
+                      {c.companyId}
+                    </option>
+                  ))}
+                </Select>
+              </FormControl>
+              <FormControl>
+                <FormLabel color="white">Year</FormLabel>
+                <Input
+                  type="number"
+                  bg="rgba(255,255,255,0.04)"
+                  borderColor="rgba(255,255,255,0.08)"
+                  value={year}
+                  isReadOnly
                   _hover={{ borderColor: "blue.400" }}
                   color="white"
                   _placeholder={{ color: "whiteAlpha.700" }}
                 />
               </FormControl>
               <FormControl>
-                <FormLabel color="white">Amount (USD)</FormLabel>
+                <FormLabel color="white">Month</FormLabel>
                 <Input
                   type="number"
                   bg="rgba(255,255,255,0.04)"
                   borderColor="rgba(255,255,255,0.08)"
+                  value={month}
+                  isReadOnly
+                  _hover={{ borderColor: "blue.400" }}
+                  color="white"
+                  _placeholder={{ color: "whiteAlpha.700" }}
+                />
+              </FormControl>
+            </HStack>
+
+            <HStack spacing={4} flexWrap="wrap">
+              <FormControl>
+                <FormLabel color="white">Amount (USD, from monthly due)</FormLabel>
+                <Input
+                  bg="rgba(255,255,255,0.04)"
+                  borderColor="rgba(255,255,255,0.08)"
                   value={amount}
-                  onChange={(e) => setAmount(Number(e.target.value))}
+                  isReadOnly
                   _hover={{ borderColor: "blue.400" }}
                   color="white"
                   _placeholder={{ color: "whiteAlpha.700" }}
@@ -172,7 +268,7 @@ export default function PayPage() {
 
             <HStack>
               <Button colorScheme="blue" size="lg" onClick={handleCreateIntent} isLoading={loading}>
-                Create Payment Intent
+                Proceed to Payment
               </Button>
             </HStack>
 
