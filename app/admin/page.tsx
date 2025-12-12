@@ -24,7 +24,7 @@ import {
   Tab,
   TabPanel,
 } from "@chakra-ui/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../../lib/api";
 import { CountingMode } from "../../types/pricing";
 
@@ -47,16 +47,27 @@ type Payment = {
   paidAt: string;
 };
 
+type Simulation = {
+  id: string;
+  name: string;
+  type: string;
+  costPerAttempt: number;
+  role: { id: string; companyId: string };
+};
+
 export default function AdminPage() {
   const toast = useToast();
   const [companyIdPricing, setCompanyIdPricing] = useState("");
   const [companyIdPayments, setCompanyIdPayments] = useState("");
+  const [companyIdSims, setCompanyIdSims] = useState("");
   const [companies, setCompanies] = useState<{ companyId: string }[]>([]);
   const [pricing, setPricing] = useState<CompanyPricing | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
+  const [simulations, setSimulations] = useState<Simulation[]>([]);
   const [year, setYear] = useState<number>(new Date().getUTCFullYear());
   const [month, setMonth] = useState<number>(new Date().getUTCMonth() + 1);
   const [loading, setLoading] = useState(false);
+  const [loadingSims, setLoadingSims] = useState(false);
 
   const loadPricing = async (cId: string) => {
     setLoading(true);
@@ -94,6 +105,43 @@ export default function AdminPage() {
     }
   };
 
+  const loadSimulations = async () => {
+    setLoadingSims(true);
+    try {
+      const sims = await api.listSimulations();
+      setSimulations(sims as unknown as Simulation[]);
+    } catch (err) {
+      toast({
+        title: "Load simulations failed",
+        description: (err as Error).message,
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    } finally {
+      setLoadingSims(false);
+    }
+  };
+
+  const handleSimCostSave = async (simId: string, cost: number) => {
+    setLoadingSims(true);
+    try {
+      await api.updateSimulationCost(simId, cost);
+      toast({ title: "Simulation updated", status: "success", duration: 2000 });
+      await loadSimulations();
+    } catch (err) {
+      toast({
+        title: "Update failed",
+        description: (err as Error).message,
+        status: "error",
+        duration: 4000,
+        isClosable: true,
+      });
+    } finally {
+      setLoadingSims(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!companyIdPricing) {
       toast({ title: "CompanyId required", status: "warning" });
@@ -123,7 +171,12 @@ export default function AdminPage() {
     }
     setLoading(true);
     try {
-      const due = await api.monthlyDue({ companyId: companyIdPricing, year, month });
+      const due = await api.monthlyDue({
+        companyId: companyIdPricing,
+        year,
+        month,
+        countingMode: pricing?.countingMode,
+      });
       toast({
         title: "Monthly due",
         description: `Total: ${due.total} (platform: ${due.platformFeeDue}, monthly: ${due.monthlyFeeDue}, consumption: ${due.consumptionFee})`,
@@ -167,6 +220,10 @@ export default function AdminPage() {
           setCompanyIdPayments(list[0].companyId);
           await loadPayments(list[0].companyId);
         }
+        if (!companyIdSims) {
+          setCompanyIdSims(list[0].companyId);
+          await loadSimulations();
+        }
       }
     } catch (err) {
       toast({
@@ -182,10 +239,43 @@ export default function AdminPage() {
   };
 
   // Load companies on first render
-  useMemo(() => {
+  useEffect(() => {
     void loadCompanies();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const SimulationRowComponent = ({ simulation }: { simulation: Simulation }) => {
+    const [costPerAttempt, setCostPerAttempt] = useState(
+      simulation.costPerAttempt
+    );
+    return (
+      <Tr key={simulation.id}>
+        <Td>{simulation.id}</Td>
+        <Td>{simulation.name}</Td>
+        <Td>{simulation.type}</Td>
+        <Td>{simulation.role.companyId}</Td>
+        <Td>{simulation.role.id}</Td>
+        <Td>
+          <Input
+            type="number"
+            value={costPerAttempt}
+            onChange={(e) => setCostPerAttempt(Number(e.target.value))}
+          />
+        </Td>
+        <Td>
+          <Button
+            size="sm"
+            onClick={() => {
+              handleSimCostSave(simulation.id, costPerAttempt || 0);
+            }}
+            isLoading={loadingSims}
+          >
+            Save
+          </Button>
+        </Td>
+      </Tr>
+    );
+  };
 
   return (
     <Box p={10}>
@@ -196,6 +286,7 @@ export default function AdminPage() {
           <TabList>
             <Tab>Pricing</Tab>
             <Tab>Payments</Tab>
+            <Tab>Simulations</Tab>
           </TabList>
           <TabPanels>
             <TabPanel>
@@ -232,7 +323,10 @@ export default function AdminPage() {
                 <Heading size="md">Company Pricing</Heading>
                 {pricing ? (
                   <Grid
-                    templateColumns={{ base: "1fr", md: "repeat(2, minmax(0, 1fr))" }}
+                    templateColumns={{
+                      base: "1fr",
+                      md: "repeat(2, minmax(0, 1fr))",
+                    }}
                     gap={4}
                   >
                     <Box>
@@ -417,6 +511,58 @@ export default function AdminPage() {
                         <Td>{new Date(p.paidAt).toLocaleString()}</Td>
                       </Tr>
                     ))}
+                  </Tbody>
+                </Table>
+              </Stack>
+            </TabPanel>
+
+            <TabPanel>
+              <Stack spacing={4}>
+                <Flex gap={4} align="flex-end" wrap="wrap">
+                  <Box minW="240px">
+                    <Text fontWeight="semibold">Company</Text>
+                    <Select
+                      placeholder="Select company"
+                      value={companyIdSims}
+                      onChange={(e) => setCompanyIdSims(e.target.value)}
+                    >
+                      {companies.map((c) => (
+                        <option key={c.companyId} value={c.companyId}>
+                          {c.companyId}
+                        </option>
+                      ))}
+                    </Select>
+                  </Box>
+                  <Button
+                    onClick={loadSimulations}
+                    colorScheme="blue"
+                    isLoading={loadingSims}
+                  >
+                    Load Simulations
+                  </Button>
+                </Flex>
+
+                <Table size="sm" variant="simple">
+                  <Thead>
+                    <Tr>
+                      <Th>ID</Th>
+                      <Th>Name</Th>
+                      <Th>Type</Th>
+                      <Th>Company</Th>
+                      <Th>Role</Th>
+                      <Th>Cost/Attempt</Th>
+                      <Th>Action</Th>
+                    </Tr>
+                  </Thead>
+                  <Tbody>
+                    {simulations
+                      .filter(
+                        (s) =>
+                          !companyIdSims || s.role.companyId === companyIdSims
+                      )
+                      .map((s) => (
+                        <SimulationRowComponent key={s.id} simulation={s} />
+                      ))}
                   </Tbody>
                 </Table>
               </Stack>

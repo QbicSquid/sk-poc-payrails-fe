@@ -33,9 +33,33 @@ export const api = {
   listPayments: (companyId: string) =>
     jsonFetch<unknown[]>(`/pricing/payments?companyId=${companyId}`),
 
-  monthlyDue: (params: { companyId: string; year: number; month: number }) =>
+  monthlyDue: (params: {
+    companyId: string;
+    year: number;
+    month: number;
+    countingMode?: string;
+  }) =>
     jsonFetch<Record<string, unknown>>(
-      `/pricing/monthly-due?companyId=${params.companyId}&year=${params.year}&month=${params.month}`,
+      `/pricing/monthly-due?companyId=${params.companyId}&year=${params.year}&month=${params.month}${
+        params.countingMode ? `&countingMode=${params.countingMode}` : ""
+      }`,
     ),
+
+  listSimulations: () =>
+    jsonFetch<
+      {
+        id: string;
+        name: string;
+        type: string;
+        costPerAttempt: string;
+        role: { id: string; companyId: string };
+      }[]
+    >('/pricing/simulations'),
+
+  updateSimulationCost: (id: string, costPerAttempt: number) =>
+    jsonFetch<Record<string, unknown>>(`/pricing/simulations/${id}/cost`, {
+      method: 'POST',
+      body: JSON.stringify({ costPerAttempt }),
+    }),
 };
 
