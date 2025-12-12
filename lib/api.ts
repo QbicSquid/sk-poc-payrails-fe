@@ -1,0 +1,41 @@
+const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:3000";
+
+async function jsonFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${backendUrl}${path}`, {
+    headers: { "Content-Type": "application/json", ...(init?.headers || {}) },
+    ...init,
+  });
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Request failed: ${res.status} ${text}`);
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  checkout: (body: { successUrl: string; cancelUrl: string }) =>
+    jsonFetch<{ url: string; id: string }>("/payment/checkout", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  listCompanies: () => jsonFetch<{ companyId: string }[]>("/pricing/company-pricing?all=true"),
+
+  getCompanyPricing: (companyId: string) =>
+    jsonFetch<Record<string, unknown> | null>(`/pricing/company-pricing?companyId=${companyId}`),
+
+  updateCompanyPricing: (companyId: string, data: Record<string, unknown> | null | undefined) =>
+    jsonFetch<Record<string, unknown>>(`/pricing/company-pricing/update?companyId=${companyId}`, {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  listPayments: (companyId: string) =>
+    jsonFetch<unknown[]>(`/pricing/payments?companyId=${companyId}`),
+
+  monthlyDue: (params: { companyId: string; year: number; month: number }) =>
+    jsonFetch<Record<string, unknown>>(
+      `/pricing/monthly-due?companyId=${params.companyId}&year=${params.year}&month=${params.month}`,
+    ),
+};
+

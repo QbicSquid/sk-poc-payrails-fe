@@ -1,0 +1,6 @@
+export enum CountingMode {
+  AT_LEAST_ONE = "AT_LEAST_ONE",
+  COMPLETED_ALL = "COMPLETED_ALL",
+  QUALIFIED = "QUALIFIED",
+}
+
